@@ -98,6 +98,8 @@ Debajo del contador sigue el plan de la **Lic. Solana María Nacul (M.P. 336)**:
   - **18/07** · cuello 38, pecho 127, cintura 108, cadera 129, abdomen 133
   - **29/08** · 37, 121, 107, 126, 126
   - **17/10** · cuello 38, pecho 118, cintura 106, cadera 127, abdomen 122, brazo 34, muslo 78
+  - **07/12** · 104 kg · cuello 36, pecho 120, cintura 100, abdomen 123, brazo 37, muslo 74 (cadera pendiente)
+- **Medicación**: registro de los cambios de dosis (`MEDICATION_LOG` en `nutrition.js`). Desde el 07/12: Dutide 1,7 mg una vez por semana.
 - Historial de actividades con kilómetros acumulados.
 
 ## Técnico

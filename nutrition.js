@@ -27,11 +27,22 @@ const MEASURES_BASE = [
   { date: "2026-08-29", cuello: 37, pecho: 121, cintura: 107, cadera: 126, abdomen: 126,
     nota: "Abdomen medido por el ombligo: el punto anatómico no es igual al de julio, así que los −7 cm no son comparación exacta." },
   { date: "2026-10-17", cuello: 38, pecho: 118, cintura: 106, cadera: 127, abdomen: 122, muslo: 78, brazo: 34,
-    nota: "Primera vez que se miden brazo y muslo: desde acá se pueden comparar." }
+    nota: "Primera vez que se miden brazo y muslo: desde acá se pueden comparar." },
+  { date: "2026-12-07", cuello: 36, pecho: 120, cintura: 100, abdomen: 123, muslo: 74, brazo: 37,
+    nota: "104 kg. Cadera sin cargar: se dictó 23 cm, hay que volver a medirla." }
 ];
 
+// Pesos tomados el mismo día que una medición, cargados junto con ella.
+const WEIGHTS_BASE = [{ date: "2026-12-07", kg: 104 }];
+
 // Subir este número vuelve a cargar las mediciones de arriba que falten.
-const MEASURES_SEED = 2;
+const MEASURES_SEED = 3;
+
+/* Registro de medicación: cada cambio de dosis, del más viejo al más nuevo.
+   Para sumar un cambio, agregá una línea al final. */
+const MEDICATION_LOG = [
+  { date: "2026-12-07", name: "Dutide", dose: "1,7 mg", frequency: "una vez por semana", nota: "Cambio de dosis indicado por el médico." }
+];
 /* Calorías extra el día que entrena.
    El nivel de actividad del perfil es SOLO la vida diaria sin ejercicio,
    así que el entrenamiento se suma aparte: así un día sin entrenar come
@@ -115,6 +126,11 @@ function migrateMeasures() {
     MEASURES_BASE.forEach(base => {
       if (!nu.measures.some(m => m.date === base.date)) nu.measures.push({ ...base });
     });
+    nu.weights ||= [];
+    WEIGHTS_BASE.forEach(base => {
+      if (!nu.weights.some(w => w.date === base.date)) nu.weights.push({ ...base });
+    });
+    nu.weights.sort((a, b) => a.date.localeCompare(b.date));
     nu.measures.sort((a, b) => a.date.localeCompare(b.date));
     nu.measuresSeed = MEASURES_SEED;
     delete nu.seededMeasures;
@@ -610,6 +626,7 @@ function renderProgress() {
     <button class="icon-btn" data-remove-weight="${e.date}" aria-label="Eliminar">✕</button></div>`).join("");
 
   renderMeasures();
+  renderMedication();
 
   renderActivityHistory();
 }
@@ -651,6 +668,17 @@ function renderMeasures() {
       <button class="icon-btn" data-remove-measure="${m.date}" aria-label="Eliminar">✕</button>
     </div>`;
   }).join("");
+}
+
+function renderMedication() {
+  const log = [...MEDICATION_LOG].sort((a, b) => b.date.localeCompare(a.date));
+  const actual = log[0];
+  $("medication-current").innerHTML = actual
+    ? `<strong>${escapeHtml(actual.name)} ${escapeHtml(actual.dose)}</strong> · ${escapeHtml(actual.frequency)}<small>Desde el ${formatShortDate(actual.date)}</small>`
+    : '<span class="muted">Sin medicación registrada.</span>';
+  $("medication-list").innerHTML = log.map(m => `<div class="measure-item"><div>
+    <strong>${formatShortDate(m.date)} · ${escapeHtml(m.name)} ${escapeHtml(m.dose)}</strong>
+    <small>${escapeHtml(m.frequency)}</small>${m.nota ? `<small class="nota">${escapeHtml(m.nota)}</small>` : ""}</div></div>`).join("");
 }
 
 function weightChartSvg(list, target) {
