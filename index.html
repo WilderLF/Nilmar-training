@@ -157,6 +157,16 @@
             <div><span id="exercise-reps">--</span><p>Reps / tiempo</p></div>
             <div><span id="exercise-rest">--</span><p>Descanso</p></div>
           </div>
+          <div id="weight-box" class="weight-box hidden">
+            <label class="label" for="exercise-weight">Peso que usás (kg)</label>
+            <div class="weight-row">
+              <button id="weight-minus" class="ghost-btn small-btn" aria-label="Restar 2,5 kg">−2,5</button>
+              <input id="exercise-weight" type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" />
+              <button id="weight-plus" class="ghost-btn small-btn" aria-label="Sumar 2,5 kg">+2,5</button>
+            </div>
+            <p id="weight-hint" class="dataset-note"></p>
+            <p id="weight-saved" class="dataset-note"></p>
+          </div>
           <div id="timer-box" class="timer-box hidden">
             <p>Descanso</p>
             <strong id="timer-display">00:00</strong>

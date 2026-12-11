@@ -296,7 +296,7 @@ function cycleInsightsHtml(h) {
     titulo: buenosDias ? "Hoy es buen día para tomarte las medidas" : "Cuándo tomarte las medidas",
     texto: buenosDias
       ? `Estás en el día ${h.dia} del ciclo. Entre el día 5 y el 10 los senos están en su tamaño de base, sin hinchazón hormonal. Medir siempre en esta ventana hace que los centímetros se puedan comparar de verdad — y el contorno de pecho es justo el dato que va a mirar tu cirujano.`
-      : `Los senos cambian de tamaño durante el ciclo: en la semana previa al período se hinchan y pueden medir varios centímetros de más. Tomate las medidas entre el día 5 y el 10 del ciclo (te faltan ${h.dia < 5 ? 5 - h.dia : st.largoTipico - h.dia + 5} días) y siempre en esa misma ventana, así comparás peras con peras de acá a abril de 2027.`
+      : `Los senos cambian de tamaño durante el ciclo: en la semana previa al período se hinchan y pueden medir varios centímetros de más. Tomate las medidas entre el día 5 y el 10 del ciclo (te faltan ${h.dia < 5 ? 5 - h.dia : st.largoTipico - h.dia + 5} días) y siempre en esa misma ventana, así comparás peras con peras de acá a la cirugía.`
   });
 
   /* 3 · Entrenamiento, dicho con honestidad: es una guía, no una regla. */

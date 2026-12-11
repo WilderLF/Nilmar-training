@@ -649,3 +649,9 @@ input[type=range] { padding: 0; accent-color: var(--accent); background: transpa
 /* Medicación */
 .medication-current { font-size: 15px; }
 .medication-current small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* Peso por ejercicio */
+.weight-box { margin-top: 12px; background: #F6F8FB; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.weight-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.weight-row input { text-align: center; font-size: 20px; font-weight: 700; }
+.weight-box .dataset-note { margin: 8px 0 0; }

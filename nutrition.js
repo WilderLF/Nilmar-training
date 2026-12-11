@@ -28,15 +28,24 @@ const MEASURES_BASE = [
     nota: "Abdomen medido por el ombligo: el punto anatómico no es igual al de julio, así que los −7 cm no son comparación exacta." },
   { date: "2026-10-17", cuello: 38, pecho: 118, cintura: 106, cadera: 127, abdomen: 122, muslo: 78, brazo: 34,
     nota: "Primera vez que se miden brazo y muslo: desde acá se pueden comparar." },
-  { date: "2026-12-07", cuello: 36, pecho: 120, cintura: 100, abdomen: 123, muslo: 74, brazo: 37,
-    nota: "104 kg. Cadera sin cargar: se dictó 23 cm, hay que volver a medirla." }
+  { date: "2026-12-07", cuello: 36, pecho: 120, cintura: 100, cadera: 123, abdomen: 123, muslo: 74, brazo: 37,
+    nota: "103 kg." },
+  { date: "2026-12-11", cuello: 35, pecho: 113, cintura: 101, cadera: 122, abdomen: 127, muslo: 71, brazo: 37,
+    nota: "104 kg." }
 ];
 
 // Pesos tomados el mismo día que una medición, cargados junto con ella.
-const WEIGHTS_BASE = [{ date: "2026-12-07", kg: 104 }];
+const WEIGHTS_BASE = [{ date: "2026-12-07", kg: 103 }, { date: "2026-12-11", kg: 104 }];
+
+// Correcciones a mediciones ya cargadas: solo se aplican si el dato sigue como estaba.
+const MEASURE_FIXES = [
+  { date: "2026-12-07", campo: "cadera", antes: undefined, ahora: 123 },
+  { date: "2026-12-07", campo: "nota", antes: "104 kg. Cadera sin cargar: se dictó 23 cm, hay que volver a medirla.", ahora: "103 kg." }
+];
+const WEIGHT_FIXES = [{ date: "2026-12-07", antes: 104, ahora: 103 }];
 
 // Subir este número vuelve a cargar las mediciones de arriba que falten.
-const MEASURES_SEED = 3;
+const MEASURES_SEED = 4;
 
 /* Registro de medicación: cada cambio de dosis, del más viejo al más nuevo.
    Para sumar un cambio, agregá una línea al final. */
@@ -129,6 +138,14 @@ function migrateMeasures() {
     nu.weights ||= [];
     WEIGHTS_BASE.forEach(base => {
       if (!nu.weights.some(w => w.date === base.date)) nu.weights.push({ ...base });
+    });
+    MEASURE_FIXES.forEach(f => {
+      const m = nu.measures.find(x => x.date === f.date);
+      if (m && (m[f.campo] ?? undefined) === f.antes) m[f.campo] = f.ahora;
+    });
+    WEIGHT_FIXES.forEach(f => {
+      const w = nu.weights.find(x => x.date === f.date);
+      if (w && w.kg === f.antes) w.kg = f.ahora;
     });
     nu.weights.sort((a, b) => a.date.localeCompare(b.date));
     nu.measures.sort((a, b) => a.date.localeCompare(b.date));

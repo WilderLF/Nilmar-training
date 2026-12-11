@@ -86,6 +86,11 @@ const Sync = (() => {
       .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 300);
     out.completed = { ...(remoto.completed || {}), ...(local.completed || {}) };
     out.mediaOverrides = { ...(remoto.mediaOverrides || {}), ...(local.mediaOverrides || {}) };
+    // Pesos por ejercicio: se unen ejercicio por ejercicio y fecha por fecha.
+    out.exerciseWeights = { ...(remoto.exerciseWeights || {}) };
+    Object.entries(local.exerciseWeights || {}).forEach(([k, fechas]) => {
+      out.exerciseWeights[k] = { ...(out.exerciseWeights[k] || {}), ...fechas };
+    });
 
     const ln = local.nutrition || {}, rn = remoto.nutrition || {};
     out.nutrition = remotoEsMasNuevo ? { ...ln, ...rn } : { ...rn, ...ln };

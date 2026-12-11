@@ -28,10 +28,12 @@ function defaultState() {
       { id: "b-camino", module: "camino", start: "2026-09-26", end: "2026-10-01", label: "Camino de Santiago" },
       { id: "b-europa", module: "travel", start: "2026-10-02", end: "2026-10-14", label: "Europa" },
       { id: "b-vuelta", module: "home", start: "2026-10-15", end: "2026-10-31", label: "Vuelta a la rutina" },
-      { id: "b-gym", module: "juntos", start: "2026-11-01", end: "2027-03-31", label: "Gimnasio juntos" }
+      { id: "b-gym", module: "juntos", start: "2026-11-01", end: "2027-02-09", label: "Gimnasio juntos" },
+      { id: "b-postop", module: "postop", start: "2027-02-10", end: "2027-03-31", label: "Post-operatorio" }
     ],
-    goals: { startWeight: 102, targetWeight: 80, surgeryDate: "2027-04-15" },
+    goals: { startWeight: 102, targetWeight: 80, surgeryDate: "2027-02-10" },
     logs: [], completed: {}, mediaOverrides: {}, readiness: "normal",
+    exerciseWeights: {},   // { "juntos|Rutina A · Fuerza pesada|Sentadilla goblet": { "2026-12-11": 16 } }
     nutrition: defaultNutrition(),
     cycle: defaultCycle()
   };
@@ -52,6 +54,13 @@ function loadState() {
     // El módulo "Gimnasio · Fuerza" sigue disponible para un bloque nuevo.
     merged.blocks = (merged.blocks || []).map(b =>
       b.id === "b-gym" && b.module === "gym" ? { ...b, module: "juntos", label: "Gimnasio juntos" } : b);
+    // La cirugía pasó del 15/04 al 10/02/2027: el gimnasio termina el día
+    // anterior y desde la cirugía empieza el post-operatorio.
+    if (merged.goals.surgeryDate === "2027-04-15") merged.goals.surgeryDate = "2027-02-10";
+    merged.blocks = merged.blocks.map(b =>
+      b.id === "b-gym" && b.end === "2027-03-31" ? { ...b, end: "2027-02-09" } : b);
+    if (!merged.blocks.some(b => b.module === "postop")) merged.blocks.push(base.blocks.find(b => b.id === "b-postop"));
+    merged.exerciseWeights ||= {};
     return merged;
   } catch { return base; }
 }
@@ -295,6 +304,7 @@ async function renderWorkout() {
   $("set-counter").textContent = `${currentSet} / ${targetSets}`;
   $("exercise-reps").textContent = exercise.reps;
   $("exercise-rest").textContent = exercise.rest ? `${exercise.rest}s` : "—";
+  renderPeso(exercise);
   $("complete-set").textContent = currentSet >= targetSets
     ? (currentExerciseIndex === s.exercises.length - 1 ? "Terminar sesión" : "Siguiente ejercicio")
     : "Completar serie";
@@ -371,7 +381,57 @@ function adjustedSets(exercise) {
   return exercise.sets;
 }
 
+/* ---------------- Pesos por ejercicio ----------------
+   Se guarda un peso por ejercicio y por día. La semana siguiente la app
+   sugiere sumar 2,5 kg (1 kg en los ejercicios chicos de hombro). */
+const PASO_CHICO = /elevaci|rotaci[oó]n externa|y-t-w|pallof/i;
+const SIN_PESO = /entrada en calor|cinta|bici|caminata|intervalos|calentamiento|estiramiento|movilidad/i;
+const llevaPeso = ex => !SIN_PESO.test(ex.name) && !/min\b|×/.test(ex.reps);
+const pesoKey = ex => `${currentModuleKey}|${getSession(currentRoutineKey).title}|${ex.name}`;
+const fmtKg = v => `${String(Math.round(v * 10) / 10).replace(".", ",")} kg`;
+
+function historialPeso(ex) {
+  return Object.entries(state.exerciseWeights?.[pesoKey(ex)] || {})
+    .map(([date, kg]) => ({ date, kg })).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function sugerenciaPeso(ex) {
+  const hist = historialPeso(ex).filter(h => h.date < todayDateKey());
+  if (!hist.length) return null;
+  const ultimo = hist[hist.length - 1];
+  const dias = daysBetween(parseDateKey(ultimo.date), parseDateKey(todayDateKey()));
+  const paso = PASO_CHICO.test(ex.name) ? 1 : 2.5;
+  return { ultimo, sube: dias >= 5, kg: dias >= 5 ? ultimo.kg + paso : ultimo.kg, paso };
+}
+
+function renderPeso(ex) {
+  const box = $("weight-box");
+  box.classList.toggle("hidden", !llevaPeso(ex));
+  if (!llevaPeso(ex)) return;
+  const hoy = state.exerciseWeights?.[pesoKey(ex)]?.[todayDateKey()];
+  const sug = sugerenciaPeso(ex);
+  $("exercise-weight").value = hoy ?? (sug ? sug.kg : "");
+  $("weight-hint").innerHTML = sug
+    ? (sug.sube
+      ? `La vez pasada (${formatShortDate(sug.ultimo.date)}): <strong>${fmtKg(sug.ultimo.kg)}</strong>. Hoy probá <strong>${fmtKg(sug.kg)}</strong> (+${fmtKg(sug.paso)}). Si la vez pasada no completaste todas las repeticiones, repetí el peso.`
+      : `La vez pasada (${formatShortDate(sug.ultimo.date)}): <strong>${fmtKg(sug.ultimo.kg)}</strong>. Mantené el peso: subí la semana que viene.`)
+    : "Primera vez: elegí un peso con el que termines la serie con 1-2 repeticiones en reserva.";
+  $("weight-saved").textContent = hoy != null ? `Guardado: ${fmtKg(hoy)} hoy` : "";
+}
+
+function guardarPeso() {
+  const ex = getSession(currentRoutineKey).exercises[currentExerciseIndex];
+  if (!llevaPeso(ex)) return;
+  const kg = parseFloat(String($("exercise-weight").value).replace(",", "."));
+  if (!(kg > 0 && kg < 400)) return;
+  state.exerciseWeights ||= {};
+  const k = pesoKey(ex);
+  state.exerciseWeights[k] = { ...(state.exerciseWeights[k] || {}), [todayDateKey()]: kg };
+  saveState();
+}
+
 function completeSet() {
+  guardarPeso();
   const exercise = getSession(currentRoutineKey).exercises[currentExerciseIndex];
   if (currentSet < adjustedSets(exercise)) { currentSet++; startRest(exercise.rest || 0); renderWorkout(); }
   else nextExercise();
@@ -446,6 +506,12 @@ function setupEvents() {
   $("change-animation").addEventListener("click", openExercisePicker);
   $("run-exercise-search").addEventListener("click", runExerciseSearch);
   $("exercise-search").addEventListener("keydown", e => { if (e.key === "Enter") runExerciseSearch(); });
+  $("exercise-weight").addEventListener("change", () => { guardarPeso(); renderPeso(getSession(currentRoutineKey).exercises[currentExerciseIndex]); });
+  [["weight-minus", -2.5], ["weight-plus", 2.5]].forEach(([id, d]) => $(id).addEventListener("click", () => {
+    const v = parseFloat(String($("exercise-weight").value).replace(",", ".")) || 0;
+    $("exercise-weight").value = Math.max(0, v + d);
+    guardarPeso(); renderPeso(getSession(currentRoutineKey).exercises[currentExerciseIndex]);
+  }));
   $("close-picker").addEventListener("click", () => { navigate("workout-view"); renderWorkout(); });
   $("add-block").addEventListener("click", addBlock);
   $("default-module").addEventListener("change", e => { state.defaultModule = e.target.value; saveState(); renderPlan(); renderHome(); });
