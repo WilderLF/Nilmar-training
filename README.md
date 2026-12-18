@@ -100,6 +100,7 @@ Debajo del contador sigue el plan de la **Lic. Solana María Nacul (M.P. 336)**:
   - **17/10** · cuello 38, pecho 118, cintura 106, cadera 127, abdomen 122, brazo 34, muslo 78
   - **07/12** · 103 kg · cuello 36, pecho 120, cintura 100, cadera 123, abdomen 123, brazo 37, muslo 74
   - **11/12** · 104 kg · cuello 35, pecho 113, cintura 101, cadera 122, abdomen 127, brazo 37, muslo 71
+  - **18/12** · 101 kg · cuello 35, pecho 113, cintura 95, cadera 117, abdomen 111, brazo 35, muslo 70
 - **Pesos por ejercicio**: en el entrenamiento se anota el peso de cada ejercicio y queda guardado por día. La semana siguiente sugiere sumar 2,5 kg (1 kg en los ejercicios chicos de hombro), salvo que no se hayan completado todas las repeticiones.
 - **Medicación**: registro de los cambios de dosis (`MEDICATION_LOG` en `nutrition.js`). Desde el 07/12: Dutide 1,7 mg una vez por semana.
 - Historial de actividades con kilómetros acumulados.
