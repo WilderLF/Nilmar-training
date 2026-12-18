@@ -31,11 +31,13 @@ const MEASURES_BASE = [
   { date: "2026-12-07", cuello: 36, pecho: 120, cintura: 100, cadera: 123, abdomen: 123, muslo: 74, brazo: 37,
     nota: "103 kg." },
   { date: "2026-12-11", cuello: 35, pecho: 113, cintura: 101, cadera: 122, abdomen: 127, muslo: 71, brazo: 37,
-    nota: "104 kg." }
+    nota: "104 kg." },
+  { date: "2026-12-18", cuello: 35, pecho: 113, cintura: 95, cadera: 117, abdomen: 111, muslo: 70, brazo: 35,
+    nota: "101 kg." }
 ];
 
 // Pesos tomados el mismo día que una medición, cargados junto con ella.
-const WEIGHTS_BASE = [{ date: "2026-12-07", kg: 103 }, { date: "2026-12-11", kg: 104 }];
+const WEIGHTS_BASE = [{ date: "2026-12-07", kg: 103 }, { date: "2026-12-11", kg: 104 }, { date: "2026-12-18", kg: 101 }];
 
 // Correcciones a mediciones ya cargadas: solo se aplican si el dato sigue como estaba.
 const MEASURE_FIXES = [
@@ -45,7 +47,7 @@ const MEASURE_FIXES = [
 const WEIGHT_FIXES = [{ date: "2026-12-07", antes: 104, ahora: 103 }];
 
 // Subir este número vuelve a cargar las mediciones de arriba que falten.
-const MEASURES_SEED = 4;
+const MEASURES_SEED = 5;
 
 /* Registro de medicación: cada cambio de dosis, del más viejo al más nuevo.
    Para sumar un cambio, agregá una línea al final. */
