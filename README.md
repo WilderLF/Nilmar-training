@@ -24,7 +24,7 @@ En vez de un plan fijo, la app trabaja con **módulos**. Cada uno define una sem
 
 | Módulo | Semana |
 |---|---|
-| 🏋️‍♀️ **Gimnasio juntos** | El mismo plan que la app de Wilder: 3 full body (A: fuerza pesada, B: potencia + una pierna, C: densidad) con las mismas series y repeticiones, cada uno con su peso. Lun/mié/vie por defecto, pero desde Inicio se puede elegir cualquier rutina cualquier día. Caminatas mar/jue/sáb |
+| 🏋️‍♀️ **Gimnasio juntos** | El mismo plan que la app de Wilder: 3 full body (A: fuerza pesada, B: potencia con pesas + una pierna, C: densidad) con las mismas series y repeticiones, cada uno con su peso. Lun/mié/vie por defecto, pero desde Inicio se puede elegir cualquier rutina cualquier día. Caminatas mar/jue/sáb |
 | 🏋️‍♀️ **Gimnasio · Fuerza** | 3 días de pesas (lun/mié/vie) con máquinas y mancuernas + caminatas mar/jue/sáb + domingo de descanso |
 | 🏠 **En casa** | Misma estructura **sin equipamiento**: silla, toalla, escalón, pared y mochila con botellas |
 | 🚶‍♀️ **Caminatas** | Foco en caminar + 2 sesiones cortas de fuerza (sin equipamiento) |
