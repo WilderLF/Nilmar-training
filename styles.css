@@ -655,3 +655,10 @@ input[type=range] { padding: 0; accent-color: var(--accent); background: transpa
 .weight-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
 .weight-row input { text-align: center; font-size: 20px; font-weight: 700; }
 .weight-box .dataset-note { margin: 8px 0 0; }
+
+/* Lista de ejercicios de cada rutina */
+.session-row { flex-wrap: wrap; }
+.session-exercises { flex-basis: 100%; margin-top: 2px; }
+.session-exercises summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.session-exercises ol { margin: 4px 0 2px; padding-left: 20px; font-size: 13.5px; line-height: 1.75; }
+.session-exercises small { color: var(--muted); }

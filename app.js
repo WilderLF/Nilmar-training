@@ -127,7 +127,11 @@ function sessionRowsHtml(dayKey, moduleKey) {
       <div class="session-actions">
         <button class="primary-btn small-btn" data-start="${key}" data-module="${moduleKey}">${done ? "Repetir" : "Empezar"}</button>
         <button class="ghost-btn small-btn check-btn" data-complete="${key}" data-module="${moduleKey}" aria-label="Marcar hecho">${done ? "✓" : "○"}</button>
-      </div></div>`;
+      </div>
+      ${s.exercises.length > 1 ? `<details class="session-exercises">
+        <summary>Ver los ${s.exercises.length} ejercicios</summary>
+        <ol>${s.exercises.map(e => `<li>${escapeHtml(e.name)} <small>${adjustedSets(e)} × ${escapeHtml(e.reps)}</small></li>`).join("")}</ol>
+      </details>` : ""}</div>`;
   }).join("")}</div>`;
 }
 
